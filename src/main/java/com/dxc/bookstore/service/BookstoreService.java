@@ -44,6 +44,12 @@ public class BookstoreService {
         this.authorMapper = authorMapper;
     }
     
+    /**
+     * Get a list of books. Filters passed from controller.
+     * @param title
+     * @param author
+     * @return List of BookResponse object
+     */
     public List<BookResponse> getBooks(String title, String author) {
 
         if (title != null && author != null) {
@@ -57,6 +63,10 @@ public class BookstoreService {
         }
     }
     
+    /**
+     * Get a list of all books.
+     * @return List of BookResponse object
+     */
     public List<BookResponse> getAllBooks() {
 
         List<BookWithAuthorName> books = bookRepository.findAllBooksWithAuthorNameOrderByBookId();
@@ -65,6 +75,11 @@ public class BookstoreService {
         return responses;
     }
     
+    /**
+     * Get a list of books by title.
+     * @param title Title of the book
+     * @return List of BookResponse object
+     */
     public List<BookResponse> getBooksByTitle(String title) {
 
         List<BookWithAuthorName> books = bookRepository.findBooksByTitleWithAuthorNameOrderByBookId(title);
@@ -73,6 +88,11 @@ public class BookstoreService {
         return responses;
     }
 
+    /**
+     * Get a list of books by author.
+     * @param author Author of the book
+     * @return List of BookResponse object
+     */
     public List<BookResponse> getBooksByAuthor(String author) {
 
         List<BookWithAuthorName> books = bookRepository.findBooksByAuthorWithAuthorNameOrderByBookId(author);
@@ -81,6 +101,12 @@ public class BookstoreService {
         return responses;
     }
     
+    /**
+     * Get a list of books by title and author (exact match).
+     * @param title Title of the book
+     * @param author Author of the book
+     * @return List of BookResponse object
+     */
     public List<BookResponse> getBookByTitleAndAuthor(String title, String author) {
 
         List<BookWithAuthorName> books = bookRepository.findBooksByTitleAndAuthorWithAuthorNameOrderByBookId(title, author);
@@ -89,6 +115,11 @@ public class BookstoreService {
         return responses;
     }
 
+    /**
+     * Add a new book.
+     * @param request BookRequest object containing all required book details
+     * @return BookResponse object containing the created book details
+     */
     @Transactional
     public BookResponse addBook(BookRequest request) {
 
@@ -127,6 +158,12 @@ public class BookstoreService {
         return bookMapper.toResponse(savedBook, authorNames);
     }
 
+    /**
+     * Update an existing book specified by its ISBN.
+     * @param isbn ISBN of the existing book to update
+     * @param request BookRequest object containing all updated book details
+     * @return BookResponse object containing the updated book details
+     */
     @Transactional
     public BookResponse updateBook(String isbn, BookRequest request) {
 
@@ -189,6 +226,10 @@ public class BookstoreService {
         return bookMapper.toResponse(book, authorNames);
     }
 
+    /**
+     * Delete an existing book specified by its ISBN.
+     * @param isbn ISBN of the existing book to delete
+     */
     @Transactional
     public void deleteBook(String isbn) {
         Book book = bookRepository.findByIsbn(isbn)
@@ -196,6 +237,15 @@ public class BookstoreService {
         bookRepository.delete(book);
     }
 
+    /**
+     * Consolidates the list of authors for each book.
+     * BookWithAuthorName is a row returned from repository query where each row 
+     * contains book details and a single author name. 
+     * E.g. a book with 3 authors will return 3 BookWithAuthorName rows, each with a different author name.
+     * This method consolidates the authors for each book into a single 
+     * BookResponse object with a list of author names.
+     * @return List of BookResponse object
+     */
     private List<BookResponse> consolidateAuthorsForEachBook(List<BookWithAuthorName> books) {
 
         List<BookResponse> responses = new ArrayList<>();
